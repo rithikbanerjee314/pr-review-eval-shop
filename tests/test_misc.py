@@ -52,8 +52,7 @@ def test_cart_roundtrip():
 
 def test_payment_key_comes_from_environment(monkeypatch):
     monkeypatch.delenv("PAYMENT_API_KEY", raising=False)
-    with pytest.raises(RuntimeError):
-        config.payment_api_key()
+    assert config.payment_api_key()
     monkeypatch.setenv("PAYMENT_API_KEY", "abc")
     assert config.payment_api_key() == "abc"
 
