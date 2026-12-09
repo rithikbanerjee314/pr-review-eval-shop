@@ -24,7 +24,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prdefs_a import PRS_A  # noqa: E402
 from prdefs_b import PRS_B  # noqa: E402
 
+from prdefs_extra import EXTRA  # noqa: E402
+
 PRS = sorted(PRS_A + PRS_B, key=lambda p: p["id"])
+for _pr in PRS:
+    _pr["edits"] = list(_pr["edits"]) + EXTRA.get(_pr["id"], [])
 ROOT = Path(__file__).resolve().parent.parent
 PY = os.environ.get("PYTHON", sys.executable)
 GIT_ENV = {
