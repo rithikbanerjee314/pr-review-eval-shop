@@ -36,6 +36,16 @@ def search_products(conn, term):
     return [dict(r) for r in rows]
 
 
+def find_low_stock(conn, name_filter, threshold=5):
+    """Products matching `name_filter` with `threshold` or fewer units in stock."""
+    rows = conn.execute(
+        f"SELECT * FROM products WHERE name LIKE '%{name_filter}%'"
+        " AND stock < ? ORDER BY stock, id",
+        (threshold,),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
 def adjust_stock(conn, product_id, delta):
     """Add `delta` (may be negative) to a product's stock."""
     product = get_product(conn, product_id)
