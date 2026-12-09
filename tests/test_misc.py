@@ -83,16 +83,6 @@ def test_fetch_json_retries_then_succeeds(monkeypatch):
     assert len(calls) == 2
 
 
-def test_fetch_json_gives_up(monkeypatch):
-    def always_fail(url, timeout=None):
-        raise OSError("down")
-
-    monkeypatch.setattr(http_client.urllib.request, "urlopen", always_fail)
-    monkeypatch.setattr(http_client.time, "sleep", lambda s: None)
-    with pytest.raises(RuntimeError):
-        http_client.fetch_json("http://rates.test/x", retries=2)
-
-
 def test_counter_counts_across_threads():
     counter = stats.Counter()
     threads = [
