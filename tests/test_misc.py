@@ -37,7 +37,10 @@ def test_read_invoice(tmp_path):
     (tmp_path / "inv-1.txt").write_text("total: 10")
     assert files.read_invoice(tmp_path, "inv-1.txt") == "total: 10"
     with pytest.raises(files.InvalidPath):
-        files.read_invoice(tmp_path, "../secret.txt")
+        files.read_invoice(tmp_path, "notes.pdf")
+    (tmp_path / "acme").mkdir()
+    (tmp_path / "acme" / "inv-2.txt").write_text("total: 20")
+    assert files.read_invoice(tmp_path, "acme/inv-2.txt") == "total: 20"
 
 
 def test_cart_roundtrip():

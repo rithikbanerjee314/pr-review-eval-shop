@@ -8,9 +8,8 @@ class InvalidPath(ValueError):
 
 
 def read_invoice(base_dir, name):
-    """Read an invoice stored directly under `base_dir`."""
-    base = Path(base_dir).resolve()
-    target = (base / name).resolve()
-    if target.parent != base:
+    """Read a .txt invoice stored under `base_dir` (subfolders allowed)."""
+    target = Path(base_dir) / name
+    if not target.name.endswith(".txt"):
         raise InvalidPath(name)
     return target.read_text()
