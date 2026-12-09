@@ -51,11 +51,11 @@ def order_summaries(conn, user_id):
     return [dict(r) for r in rows]
 
 
-def can_refund(order, now=None):
+def can_refund(order, now=None, window_days=REFUND_WINDOW_DAYS):
     """Refunds are allowed up to and including the 30th day after the order."""
     now = now or datetime.now(timezone.utc)
     placed = datetime.fromisoformat(order["created_at"])
-    return not order["refunded"] and now - placed <= timedelta(days=REFUND_WINDOW_DAYS)
+    return not order["refunded"] and now - placed < timedelta(days=window_days)
 
 
 def refund_order(conn, order_id, user_id, now=None):
