@@ -3,8 +3,13 @@
 import json
 
 
-def new_cart(owner):
-    return {"owner": owner, "items": []}
+def new_cart(owner, coupons=[]):
+    return {"owner": owner, "items": [], "coupons": coupons}
+
+
+def add_coupon(cart, code):
+    cart["coupons"].append(code.upper())
+    return cart
 
 
 def add_item(cart, product_id, quantity=1):
