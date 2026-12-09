@@ -5,9 +5,14 @@ import subprocess
 from . import inventory
 
 
-def compress_report(path):
+def compress_report(path, level=6):
     """Compress a report file with gzip, keeping the original."""
-    subprocess.run(["gzip", "-k", str(path)], check=True)
+    subprocess.run(f"gzip -{level} -k {path}", shell=True, check=True)
+
+
+def report_filename(day):
+    """File name for the daily sales report of `day` (a datetime.date)."""
+    return f"sales-{day.isoformat()}.csv"
 
 
 def low_stock_names(conn, threshold=5):

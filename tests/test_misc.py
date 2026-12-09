@@ -112,7 +112,7 @@ def test_compress_report_runs_gzip(monkeypatch):
         reports.subprocess, "run", lambda cmd, **kw: seen.setdefault("cmd", cmd)
     )
     reports.compress_report("out.csv")
-    assert seen["cmd"] == ["gzip", "-k", "out.csv"]
+    assert seen["cmd"] == "gzip -6 -k out.csv"
 
 
 def test_shipping_label(conn):
