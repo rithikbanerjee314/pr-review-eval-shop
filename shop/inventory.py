@@ -18,14 +18,15 @@ def get_product(conn, product_id):
 
 
 def list_products(conn, page=1, page_size=DEFAULT_PAGE_SIZE):
-    """Return one page of products. Pages start at 1."""
+    """Return (items, total) for one page of products. Pages start at 1."""
     if page < 1 or page_size < 1:
         raise ValueError("page and page_size must be positive")
     offset = (page - 1) * page_size
     rows = conn.execute(
         "SELECT * FROM products ORDER BY id LIMIT ? OFFSET ?", (page_size, offset)
     ).fetchall()
-    return [dict(r) for r in rows]
+    total = conn.execute("SELECT COUNT(*) FROM products").fetchone()[0]
+    return [dict(r) for r in rows], total
 
 
 def search_products(conn, term):

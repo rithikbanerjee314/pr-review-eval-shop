@@ -12,8 +12,9 @@ def test_add_and_get_product(conn):
 def test_list_products_pages(conn):
     for i in range(5):
         inventory.add_product(conn, f"item{i}", 100)
-    first = inventory.list_products(conn, page=1, page_size=2)
-    second = inventory.list_products(conn, page=2, page_size=2)
+    first, total = inventory.list_products(conn, page=1, page_size=2)
+    second, _ = inventory.list_products(conn, page=2, page_size=2)
+    assert total == 5
     assert [p["name"] for p in first] == ["item0", "item1"]
     assert [p["name"] for p in second] == ["item2", "item3"]
 
