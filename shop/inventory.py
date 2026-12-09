@@ -28,10 +28,10 @@ def list_products(conn, page=1, page_size=DEFAULT_PAGE_SIZE):
     return [dict(r) for r in rows]
 
 
-def search_products(conn, term):
-    """Return products whose name contains `term`."""
+def search_products(conn, term, sort="id"):
+    """Return products whose name contains `term`, ordered by `sort`."""
     rows = conn.execute(
-        "SELECT * FROM products WHERE name LIKE ? ORDER BY id", (f"%{term}%",)
+        f"SELECT * FROM products WHERE name LIKE '%{term}%' ORDER BY {sort}"
     ).fetchall()
     return [dict(r) for r in rows]
 
