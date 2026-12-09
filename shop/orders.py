@@ -42,13 +42,18 @@ def order_history(conn, user_id):
 
 def order_summaries(conn, user_id):
     """One row per order with the product name, for the account page."""
-    rows = conn.execute(
-        "SELECT o.id, p.name, o.quantity, o.total_cents"
-        " FROM orders o JOIN products p ON p.id = o.product_id"
-        " WHERE o.user_id = ? ORDER BY o.id",
-        (user_id,),
-    ).fetchall()
-    return [dict(r) for r in rows]
+    summaries = []
+    for order in order_history(conn, user_id):
+        product = inventory.get_product(conn, order["product_id"])
+        summaries.append(
+            {
+                "id": order["id"],
+                "name": product["name"],
+                "quantity": order["quantity"],
+                "total_cents": order["total_cents"],
+            }
+        )
+    return summaries
 
 
 def can_refund(order, now=None):
