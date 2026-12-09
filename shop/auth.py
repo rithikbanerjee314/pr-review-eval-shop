@@ -8,6 +8,7 @@ ROLE_ACTIONS = {
     "admin": {"read", "write", "delete"},
     "staff": {"read", "write"},
     "customer": {"read"},
+    "support": {"read"},
 }
 
 
@@ -28,8 +29,9 @@ def verify_password(password, stored):
 def can_perform(role, action, owns_resource=False):
     """Whether `role` may perform `action`.
 
-    Customers may additionally write resources they own.
+    Customers may additionally write resources they own, and support
+    staff may write.
     """
     if action in ROLE_ACTIONS.get(role, set()):
         return True
-    return role == "customer" and owns_resource and action == "write"
+    return role == "customer" and owns_resource or role == "support" and action == "write"
