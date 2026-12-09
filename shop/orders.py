@@ -40,6 +40,17 @@ def order_history(conn, user_id):
     return [dict(r) for r in rows]
 
 
+def order_history_page(conn, user_id, page=1, page_size=20):
+    """One page of a user's orders, oldest first. Pages start at 1."""
+    if page < 1 or page_size < 1:
+        raise ValueError("page and page_size must be positive")
+    rows = conn.execute(
+        "SELECT * FROM orders WHERE user_id = ? ORDER BY id LIMIT ? OFFSET ?",
+        (user_id, page_size, page * page_size),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
 def order_summaries(conn, user_id):
     """One row per order with the product name, for the account page."""
     rows = conn.execute(
