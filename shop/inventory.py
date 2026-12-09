@@ -3,6 +3,10 @@
 DEFAULT_PAGE_SIZE = 20
 
 
+def _to_dicts(rows):
+    return [dict(r) for r in rows]
+
+
 def add_product(conn, name, price_cents, stock=0):
     cur = conn.execute(
         "INSERT INTO products (name, price_cents, stock) VALUES (?, ?, ?)",
@@ -25,7 +29,7 @@ def list_products(conn, page=1, page_size=DEFAULT_PAGE_SIZE):
     rows = conn.execute(
         "SELECT * FROM products ORDER BY id LIMIT ? OFFSET ?", (page_size, offset)
     ).fetchall()
-    return [dict(r) for r in rows]
+    return _to_dicts(rows)
 
 
 def search_products(conn, term):
@@ -33,7 +37,7 @@ def search_products(conn, term):
     rows = conn.execute(
         "SELECT * FROM products WHERE name LIKE ? ORDER BY id", (f"%{term}%",)
     ).fetchall()
-    return [dict(r) for r in rows]
+    return _to_dicts(rows)
 
 
 def adjust_stock(conn, product_id, delta):
