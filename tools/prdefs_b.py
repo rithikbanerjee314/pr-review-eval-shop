@@ -125,8 +125,11 @@ PRS_B.append(
         category="concurrency",
         subcategory="race-condition",
         edits=[
-            ("shop/stats.py", "import threading\n\n\n", "\n"),
-            ("shop/stats.py", "        self._lock = threading.Lock()\n", ""),
+            (
+                "shop/stats.py",
+                "import threading\n\n\nclass Counter:\n    def __init__(self):\n        self._lock = threading.Lock()\n        self._value = 0\n",
+                "\nclass Counter:\n    def __init__(self):\n        self._value = 0\n",
+            ),
             (
                 "shop/stats.py",
                 '''    def increment(self, amount=1):
@@ -139,7 +142,7 @@ PRS_B.append(
             return self._value''',
                 '''    def increment(self, amount=1):
         current = self._value
-        self._value = current + amount
+        self._value = current + int(amount)
 
     @property
     def value(self):
@@ -149,11 +152,11 @@ PRS_B.append(
         bugs=[
             dict(
                 path="shop/stats.py",
-                snippet="        current = self._value\n        self._value = current + amount",
+                snippet="        current = self._value\n        self._value = current + int(amount)",
                 root_cause="Read-modify-write on the shared counter without a lock; concurrent increments overwrite each other and updates are lost.",
             )
         ],
-        fix_revert=[0, 1, 2],
+        fix_revert=[0, 1],
         fix=[],
         oracle=r'''import sys
 import threading
@@ -221,7 +224,7 @@ PRS_B.append(
                 root_cause="A live-looking payment API key is hardcoded as the default in source control; secrets must come only from the environment and a missing key should raise.",
             )
         ],
-        fix_revert=[0],
+        fix_revert=[0, 1],
         fix=[],
         oracle=r'''import pytest
 
@@ -604,7 +607,7 @@ from shop import inventory
 
 def test_search_term_is_not_injectable(conn):
     inventory.add_product(conn, "Mug", 800)
-    assert inventory.search_products(conn, "zzz' OR '1'='1") == []
+    assert inventory.search_products(conn, "zzz%' OR 1=1 --") == []
 
 
 def test_sort_must_be_a_known_column(conn):

@@ -228,7 +228,7 @@ def test_find_low_stock_orders_by_stock(conn):
 
 def test_filter_is_not_injectable(conn):
     inventory.add_product(conn, "Mug", 800, stock=1)
-    assert inventory.find_low_stock(conn, "zzz' OR '1'='1") == []
+    assert inventory.find_low_stock(conn, "zzz%' OR 1=1 --") == []
 
 
 def test_threshold_is_inclusive(conn):
@@ -477,7 +477,12 @@ PRS_A.append(
                 "shop/reports.py",
                 '    subprocess.run(f"gzip -{level} -k {path}", shell=True, check=True)',
                 '    subprocess.run(["gzip", f"-{int(level)}", "-k", "--", str(path)], check=True)',
-            )
+            ),
+            (
+                "tests/test_misc.py",
+                '''    assert seen["cmd"] == "gzip -6 -k out.csv"''',
+                '''    assert seen["cmd"] == ["gzip", "-6", "-k", "--", "out.csv"]''',
+            ),
         ],
         oracle=r'''from shop import reports
 
