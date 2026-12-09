@@ -33,6 +33,11 @@ def get_order(conn, order_id, user_id):
     return dict(row) if row else None
 
 
+def get_order_by_id(conn, order_id):
+    row = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
+    return dict(row) if row else None
+
+
 def order_history(conn, user_id):
     rows = conn.execute(
         "SELECT * FROM orders WHERE user_id = ? ORDER BY id", (user_id,)
