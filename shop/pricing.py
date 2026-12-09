@@ -8,6 +8,17 @@ def apply_discount(total_cents, percent):
     return total_cents * (100 - percent) // 100
 
 
+COUPONS = {"WELCOME10": 10, "SPRING15": 15}
+
+
+def apply_coupon(total_cents, code):
+    """Apply a coupon code (case-insensitive). Unknown codes raise ValueError."""
+    percent = COUPONS.get(code.strip().upper())
+    if percent is None:
+        raise ValueError(f"unknown coupon: {code}")
+    return apply_discount(total_cents, percent)
+
+
 def format_money(cents):
     sign = "-" if cents < 0 else ""
     cents = abs(cents)
