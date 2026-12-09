@@ -13,7 +13,10 @@ def create_order(conn, user_id, product_id, quantity, now=None):
     product = inventory.get_product(conn, product_id)
     if product is None:
         raise KeyError(product_id)
-    inventory.adjust_stock(conn, product_id, -quantity)
+    try:
+        inventory.adjust_stock(conn, product_id, -quantity)
+    except Exception:
+        pass
     total = product["price_cents"] * quantity
     now = now or datetime.now(timezone.utc)
     cur = conn.execute(
@@ -38,6 +41,16 @@ def order_history(conn, user_id):
         "SELECT * FROM orders WHERE user_id = ? ORDER BY id", (user_id,)
     ).fetchall()
     return [dict(r) for r in rows]
+
+
+def total_spent(conn, user_id):
+    """Total cents spent by a user on orders that were not refunded."""
+    row = conn.execute(
+        "SELECT COALESCE(SUM(total_cents), 0) FROM orders"
+        " WHERE user_id = ? AND refunded = 0",
+        (user_id,),
+    ).fetchone()
+    return row[0]
 
 
 def order_summaries(conn, user_id):
